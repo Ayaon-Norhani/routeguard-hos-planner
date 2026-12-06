@@ -2,8 +2,8 @@
 
 Full-stack commercial trucking route planner and automated Electronic Logging Device (ELD) Record of Duty Status (RODS) generator built with **Django REST Framework** and **React + TypeScript**. Enter trip origins, destinations, and current cycle hours to generate a compliant driving schedule, interactive route map, and printable 24-hour U.S. DOT daily log sheets.
 
-- **Live Demo:** _Add your Vercel URL here once deployed_
-- **Backend API:** _Add your Render URL here once deployed_
+- **Live Demo:** https://routeguard-hos-planner.vercel.app/
+- **Backend API:** https://routeguard-eld-api.onrender.com
 
 ## Tech Stack
 
