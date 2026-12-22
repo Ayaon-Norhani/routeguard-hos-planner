@@ -1,23 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #3a826e;       /* your green */
+  --color-brand-dark: #2c6354;  /* darker shade of it */
+  --color-signal: #fed766;      /* your yellow */
+  --color-paper: #f4f5f7;
+
+  --color-blue-50: #eef6f3;
+  --color-blue-100: #daece6;
+  --color-blue-200: #b6d9ce;
+  --color-blue-500: #4a937f;
+  --color-blue-600: #3a826e;
+  --color-blue-700: #2c6354;
+
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1.25rem;
+  --shadow-2xs: 0 1px 2px rgb(16 27 45 / 0.05), 0 10px 30px -18px rgb(16 27 45 / 0.18);
+}
+body { background: var(--color-paper); }
+:focus-visible { outline: 2px solid var(--color-brand-dark); outline-offset: 2px; }
+
+/* Every button gets slightly darker on hover */
+button { transition: filter 0.15s, background-color 0.15s; }
+button:not(:disabled):hover { filter: brightness(0.92); }
+
 @media print {
-  @page {
-    size: letter portrait;
-    margin: 0.35in;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-only {
-    display: block !important;
-  }
-
+  @page { size: letter portrait; margin: 0.35in; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: #fff !important;
+    color: #000 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
