@@ -12,6 +12,7 @@ import {
   Layers,
   ArrowRight,
   RotateCcw,
+  TriangleAlert,
 } from 'lucide-react';
 import { AppShell } from './components/AppShell';
 import { TripSummary } from './components/TripSummary';
@@ -113,6 +114,7 @@ export default function App() {
   const [activeTrip, setActiveTrip] = useState<TripRecord | null>(null);
   const [recentTrips, setRecentTrips] = useState<TripRecord[]>([]);
   const [selectedDay, setSelectedDay] = useState<number | 'ALL'>('ALL');
+  const [serverStatus, setServerStatus] = useState<'ready' | 'waking' | 'offline'>('ready');
 
   const changeTab = (tab: NavTab) => {
     setActiveTab(tab);
@@ -132,17 +134,31 @@ export default function App() {
   };
 
   const fetchHistory = async () => {
-    try {
-      const res = await axios.get<TripRecord[]>(`${API_URL}/api/trips/`);
-      setRecentTrips(res.data);
-      setActiveTrip((current) => current ?? res.data[0] ?? null);
-    } catch {
-      setError(`Can't load trips from ${API_URL}. Check that the backend is running.`);
-    }
+    const res = await axios.get<TripRecord[]>(`${API_URL}/api/trips/`, { timeout: 15000 });
+    setRecentTrips(res.data);
+    setActiveTrip((current) => current ?? res.data[0] ?? null);
   };
 
   useEffect(() => {
-    fetchHistory();
+    let timer: number | undefined;
+    let cancelled = false;
+
+    const connect = async (retriesLeft: number) => {
+      try {
+        await fetchHistory();
+        if (!cancelled) setServerStatus('ready');
+      } catch {
+        if (cancelled) return;
+        setServerStatus(retriesLeft > 0 ? 'waking' : 'offline');
+        if (retriesLeft > 0) timer = window.setTimeout(() => connect(retriesLeft - 1), 5000);
+      }
+    };
+
+    connect(12);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -159,7 +175,7 @@ export default function App() {
       setActiveTrip(res.data);
       setSelectedDay('ALL');
       changeTab('overview');
-      fetchHistory();
+      fetchHistory().catch(() => {});
     } catch (err) {
       if (axios.isAxiosError(err) && !err.response) {
         setError(`Can't reach the API at ${API_URL}. Check that the backend is running.`);
@@ -209,6 +225,14 @@ export default function App() {
   return (
     <AppShell items={navItems} active={activeTab} onChange={changeTab} canExport={!!tripData}>
       <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+      {serverStatus !== 'ready' && (
+          <p role="status" className="no-print flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-red-700">
+            <TriangleAlert className="h-5 w-5 shrink-0" />
+            {serverStatus === 'waking'
+              ? 'Please wait. The server is starting up. Your trips will appear automatically once it is ready.'
+              : "The server isn't responding. Please refresh the page in a moment."}
+          </p>
+        )}
         <TripSummary
           miles={tripData?.summary.total_miles ?? 0}
           drivingHours={tripData?.summary.total_driving_hrs ?? 0}
